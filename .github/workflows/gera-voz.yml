@@ -14,8 +14,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio || pip install torch torchaudio
+      - run: pip install torch torchaudio
       - run: pip install voxcpm soundfile
+      - run: python -c "import torch,sys;print('torch',torch.__version__, hasattr(torch.jit,'script'))"
       - run: |
           mkdir -p saida
           echo '${{ github.event.inputs.pedidos }}' > pedidos.json
