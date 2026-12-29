@@ -1,0 +1,26 @@
+name: gera-voz
+on:
+  workflow_dispatch:
+    inputs:
+      pedidos:
+        description: "JSON: lista de {nome, voz, texto}"
+        required: true
+jobs:
+  gera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio || pip install torch torchaudio
+      - run: pip install voxcpm soundfile
+      - run: |
+          mkdir -p saida
+          echo '${{ github.event.inputs.pedidos }}' > pedidos.json
+          python dwgen/gera.py pedidos.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vozes
+          path: saida/*.wav
